@@ -3,16 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- La page ne peut parler qu'à Deepgram : la clé et la voix ne peuvent pas partir ailleurs. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' file:; style-src 'unsafe-inline' file:; img-src data:; connect-src wss://api.deepgram.com">
   <title>Calculatrice</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <h1>Calculatrice</h1>
+    <header>
+      <h1>Calculatrice</h1>
+      <button type="button" id="ma-cle" class="outil">Ma clé</button>
+    </header>
     <div id="ecran" role="status">
       <div id="calcul"></div>
       <div id="resultat">0</div>
+    </div>
+    <div id="dictee">
+      <button type="button" id="micro" class="outil">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>
+        </svg>
+        <span id="texte-micro">Parler</span>
+      </button>
+      <p id="message" role="status"></p>
     </div>
     <div id="touches">
       <button type="button" class="effacer large" aria-label="effacer tout">C</button>
@@ -39,7 +54,23 @@
       <button type="button" class="egale" aria-label="égale">=</button>
     </div>
   </main>
+  <dialog id="fenetre-cle" aria-labelledby="titre-cle">
+    <form id="formulaire-cle">
+      <h2 id="titre-cle">Ta clé Deepgram</h2>
+      <label for="cle">Colle ta clé ici</label>
+      <input id="cle" type="password" autocomplete="off" spellcheck="false">
+      <p>Elle reste dans ce navigateur, sur ton ordinateur. Elle part seulement chez Deepgram, quand tu parles.</p>
+      <p id="erreur-cle" role="alert"></p>
+      <div>
+        <button type="submit" class="principal">Enregistrer</button>
+        <button type="button" id="annuler-cle">Annuler</button>
+        <button type="button" id="supprimer-cle">Supprimer la clé</button>
+      </div>
+    </form>
+  </dialog>
   <script src="calcul.js"></script>
+  <script src="mots.js"></script>
+  <script src="voix.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

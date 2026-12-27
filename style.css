@@ -38,6 +38,22 @@ h1 {
   font-weight: 600;
 }
 
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#ma-cle {
+  height: 32px;
+  margin: -4px 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--gris);
+  color: var(--noir);
+  font-size: 15px;
+}
+
 /* L'écran */
 #ecran {
   height: 132px;
@@ -68,6 +84,30 @@ h1 {
 #resultat.moyen { font-size: 34px; }
 #resultat.long { font-size: 26px; }
 
+/* La dictée */
+#micro {
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--rose);
+  color: var(--noir);
+  font-size: 20px;
+}
+
+#micro.allume { background: var(--noir); color: var(--blanc); }
+
+#message {
+  height: 38px;
+  margin: 8px 0 -12px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 19px;
+  text-align: center;
+}
+
 /* Les touches */
 #touches {
   display: grid;
@@ -76,7 +116,7 @@ h1 {
 }
 
 button {
-  height: clamp(48px, 9.5vh, 80px);
+  height: clamp(44px, calc((100vh - 436px) / 5), 80px);
   padding: 0;
   border: 0;
   border-radius: 16px;
@@ -93,6 +133,45 @@ button {
 .egale { background: var(--rose); color: var(--noir); font-size: 38px; }
 .effacer { background: var(--gris); color: var(--noir); font-size: 30px; }
 .large { grid-column: span 2; }
+
+/* La fenêtre de la clé */
+dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 28px;
+  color: var(--noir);
+}
+
+dialog::backdrop { background: rgb(22 22 22 / 0.6); }
+dialog h2 { margin: 0 0 16px; font-size: 24px; line-height: 1.2; }
+dialog label { font-weight: 600; }
+dialog p { margin: 12px 0; font-size: 16px; line-height: 1.5; }
+#erreur-cle:empty { display: none; }
+
+dialog input {
+  width: 100%;
+  height: 52px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 2px solid var(--noir);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 18px;
+}
+
+dialog form > div { display: flex; flex-wrap: wrap; gap: 12px; }
+
+dialog button {
+  height: 48px;
+  padding: 0 18px;
+  background: var(--gris);
+  color: var(--noir);
+  font-size: 17px;
+}
+
+dialog button.principal { background: var(--bleu); color: var(--blanc); }
+dialog input:focus-visible { outline: 4px solid var(--bleu); outline-offset: 2px; }
 
 button:hover { opacity: 0.88; }
 button:active { opacity: 0.7; }
