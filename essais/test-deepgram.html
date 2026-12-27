@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- La page ne peut parler qu'à Deepgram : la clé ne peut pas partir ailleurs. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src wss://api.deepgram.com">
+<title>Test de Deepgram</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: 24px 16px; background: #ff8fb8; color: #161616; font: 18px/1.5 'Segoe UI', system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 24px; background: #fff; border-radius: 28px; }
+h1 { margin: 0 0 16px; font-size: 32px; line-height: 1.15; }
+h2 { margin: 28px 0 8px; font-size: 20px; }
+p { margin: 0 0 12px; }
+label { font-weight: 600; }
+input { width: 100%; height: 52px; margin-top: 6px; padding: 0 14px; border: 2px solid #161616; border-radius: 12px; font: inherit; }
+button { min-height: 56px; padding: 0 24px; border: 0; border-radius: 16px; background: #1d5fe0; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button.actif { background: #161616; }
+button:focus-visible, input:focus-visible { outline: 4px solid #161616; outline-offset: 2px; }
+#texte { min-height: 84px; padding: 12px 16px; border-radius: 12px; background: #f1efea; font-size: 26px; font-weight: 600; overflow-wrap: anywhere; }
+#etat, #voix { min-height: 27px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test de Deepgram</h1>
+
+  <h2>1. Ta clé</h2>
+  <label for="cle">Colle ta clé Deepgram ici</label>
+  <input id="cle" type="password" autocomplete="off" spellcheck="false">
+  <p>Elle n'est pas enregistrée. Elle disparaît quand tu fermes la page.</p>
+
+  <h2>2. La dictée</h2>
+  <p>Clique sur le bouton, autorise le micro, puis dis : « deux plus trois fois quatre égal ».</p>
+  <button type="button" id="micro">Commencer à parler</button>
+  <p id="etat" role="status"></p>
+  <div id="texte" aria-live="polite"></div>
+
+  <h2>3. La voix de l'ordinateur</h2>
+  <button type="button" id="parler">Écouter la voix</button>
+  <p id="voix" role="status"></p>
+</main>
+<script>
+{
+  const DUREE_MAX = 60000; // Le micro se coupe seul après une minute, pour ne pas user le crédit.
+  const cle = document.getElementById('cle');
+  const micro = document.getElementById('micro');
+  const etat = document.getElementById('etat');
+  const texte = document.getElementById('texte');
+  const voix = document.getElementById('voix');
+  let session = null;
+
+  const adresse = () => {
+    const options = new URLSearchParams({
+      model: 'nova-3', language: 'fr', interim_results: 'true', numerals: 'true',
+      endpointing: '300', mip_opt_out: 'true',
+    });
+    for (const mot of ['plus', 'moins', 'fois', 'divisé par', 'virgule', 'égal', 'efface', 'répète']) {
+      options.append('keyterm', mot);
+    }
+    return 'wss://api.deepgram.com/v1/listen?' + options;
+  };
+
+  function arreter(message) {
+    if (!session) return;
+    const { flux, enregistreur, prise, minuteur } = session;
+    session = null;
+    clearTimeout(minuteur);
+    if (enregistreur && enregistreur.state !== 'inactive') enregistreur.stop();
+    if (flux) flux.getTracks().forEach((piste) => piste.stop());
+    if (prise && prise.readyState === WebSocket.OPEN) {
+      // Après ce message, Deepgram envoie les derniers mots puis ferme.
+      setTimeout(() => prise.readyState === WebSocket.OPEN && prise.send('{"type":"CloseStream"}'), 200);
+    } else if (prise) {
+      prise.close();
+    }
+    micro.textContent = 'Commencer à parler';
+    micro.className = '';
+    etat.textContent = message;
+  }
+
+  async function commencer() {
+    const secret = cle.value.trim();
+    if (!/^[\w-]{20,}$/.test(secret)) {
+      etat.textContent = 'Colle d\'abord ta clé entière dans la case du haut.';
+      cle.focus();
+      return;
+    }
+    const cette = (session = {});
+    micro.textContent = 'Arrêter';
+    micro.className = 'actif';
+    texte.textContent = '';
+    etat.textContent = 'Autorise le micro si Chrome te le demande.';
+    try {
+      cette.flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (erreur) {
+      if (session === cette) {
+        arreter(erreur.name === 'NotFoundError'
+          ? 'Aucun micro trouvé sur cet ordinateur.'
+          : 'Chrome n\'a pas pu utiliser le micro. Vérifie que tu as cliqué sur « Autoriser ».');
+      }
+      return;
+    }
+    if (session !== cette) {
+      cette.flux.getTracks().forEach((piste) => piste.stop());
+      return;
+    }
+
+    let sur = '';
+    let ouverte = false;
+    etat.textContent = 'Connexion à Deepgram…';
+    const prise = (cette.prise = new WebSocket(adresse(), ['token', secret]));
+    prise.onopen = () => {
+      ouverte = true;
+      if (session !== cette) return prise.close();
+      etat.textContent = 'Je t\'écoute. Parle maintenant.';
+      const enregistreur = (cette.enregistreur = new MediaRecorder(cette.flux));
+      enregistreur.ondataavailable = ({ data }) => {
+        if (data.size && prise.readyState === WebSocket.OPEN) prise.send(data);
+      };
+      enregistreur.start(250);
+      cette.minuteur = setTimeout(() => arreter('Micro coupé après une minute.'), DUREE_MAX);
+    };
+    prise.onmessage = ({ data }) => {
+      const message = JSON.parse(data);
+      if (message.type !== 'Results') return;
+      const mots = message.channel.alternatives[0].transcript;
+      const tout = (sur + ' ' + mots).trim();
+      if (message.is_final) sur = tout;
+      if (session && session !== cette) return;
+      texte.textContent = tout;
+      if (session === cette && /(^|\s)(égale?|=)([\s.,!?]|$)/i.test(tout)) {
+        arreter('Réussi : j\'ai entendu « égal », donc le micro est coupé.');
+      }
+    };
+    prise.onclose = () => {
+      if (session !== cette) return;
+      arreter(ouverte
+        ? 'Deepgram a coupé la connexion. Essaie encore une fois.'
+        : 'Connexion refusée. Vérifie ta clé et ta connexion Internet.');
+    };
+  }
+
+  micro.addEventListener('click', () => (session ? arreter('Micro coupé.') : commencer()));
+
+  // Voix de femme en français : d'abord celles de Windows, sinon celle de Google.
+  const FEMMES = [/hortense/i, /julie/i, /denise/i, /eloise/i, /vivienne/i, /google.*fran/i];
+  function voixDeFemme() {
+    const toutes = speechSynthesis.getVoices().filter((v) => /^fr/i.test(v.lang));
+    for (const nom of FEMMES) {
+      const trouvee = toutes.find((v) => nom.test(v.name));
+      if (trouvee) return trouvee;
+    }
+    return null;
+  }
+  speechSynthesis.getVoices(); // Chrome charge la liste des voix en avance.
+  document.getElementById('parler').addEventListener('click', () => {
+    const choisie = voixDeFemme();
+    const phrase = new SpeechSynthesisUtterance('2 plus 3 fois 4 égale 14');
+    phrase.lang = 'fr-FR';
+    if (choisie) phrase.voice = choisie;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(phrase);
+    voix.textContent = choisie
+      ? 'Voix utilisée : ' + choisie.name
+      : 'Je n\'ai pas trouvé de voix de femme en français. Chrome choisit une voix.';
+  });
+}
+</script>
+</body>
+</html>
