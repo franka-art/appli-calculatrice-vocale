@@ -1,0 +1,99 @@
+:root {
+  --rose: #ff8fb8;
+  --bleu: #1d5fe0;
+  --noir: #161616;
+  --gris: #d9d5cb;
+  --blanc: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rose);
+  color: var(--noir);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--blanc);
+  border-radius: 28px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+/* L'écran */
+#ecran {
+  height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+#calcul {
+  max-height: 60px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  font-size: 22px;
+  line-height: 30px;
+  color: #55524a;
+}
+
+#resultat {
+  overflow-y: auto;
+  font-size: 56px;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+#resultat.moyen { font-size: 34px; }
+#resultat.long { font-size: 26px; }
+
+/* Les touches */
+#touches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+button {
+  height: clamp(48px, 9.5vh, 80px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--noir);
+  color: var(--blanc);
+  font: inherit;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.operation { background: var(--bleu); font-size: 38px; }
+.egale { background: var(--rose); color: var(--noir); font-size: 38px; }
+.effacer { background: var(--gris); color: var(--noir); font-size: 30px; }
+.large { grid-column: span 2; }
+
+button:hover { opacity: 0.88; }
+button:active { opacity: 0.7; }
+button:focus-visible { outline: 4px solid var(--noir); outline-offset: 2px; }

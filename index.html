@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculatrice</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Calculatrice</h1>
+    <div id="ecran" role="status">
+      <div id="calcul"></div>
+      <div id="resultat">0</div>
+    </div>
+    <div id="touches">
+      <button type="button" class="effacer large" aria-label="effacer tout">C</button>
+      <button type="button" class="effacer" aria-label="effacer le dernier caractère">←</button>
+      <button type="button" class="operation" aria-label="divisé par">÷</button>
+
+      <button type="button">7</button>
+      <button type="button">8</button>
+      <button type="button">9</button>
+      <button type="button" class="operation" aria-label="fois">×</button>
+
+      <button type="button">4</button>
+      <button type="button">5</button>
+      <button type="button">6</button>
+      <button type="button" class="operation" aria-label="moins">−</button>
+
+      <button type="button">1</button>
+      <button type="button">2</button>
+      <button type="button">3</button>
+      <button type="button" class="operation" aria-label="plus">+</button>
+
+      <button type="button" class="large">0</button>
+      <button type="button" aria-label="virgule">,</button>
+      <button type="button" class="egale" aria-label="égale">=</button>
+    </div>
+  </main>
+  <script src="calcul.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

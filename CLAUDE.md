@@ -33,6 +33,7 @@ Franka ne sait pas coder et utilise un ordinateur Windows.
 - L'écran montre le calcul entier, pas seulement le dernier nombre.
 - Affichage à la française : virgule pour les décimales, espace pour les milliers (`1 234,5`).
 - Pas d'erreur d'arrondi visible : `0,1 + 0,2 =` donne `0,3`.
+- Les nombres sont gardés en fractions exactes : `1 ÷ 3 =` puis `× 3 =` donne `1`.
 - Diviser par zéro affiche « Impossible de diviser par zéro ». Jamais `NaN`, `Infinity` ou `undefined` à l'écran.
 - Après « = », un chiffre commence un nouveau calcul, et une opération continue avec le résultat.
 - Ne jamais utiliser `eval` ni `new Function` pour calculer.
@@ -41,6 +42,7 @@ Franka ne sait pas coder et utilise un ordinateur Windows.
 
 - Simple et clair : un écran, des boutons, rien d'autre.
 - Gros boutons, texte bien lisible, contrastes forts.
+- Couleurs validées par Franka : pourtour rose (`#ff8fb8`), opérations en bleu (`#1d5fe0`), chiffres et virgule en noir (`#161616`), « = » en rose, « C » et « ← » en gris. Ne pas les changer sans demander.
 - Tous les textes sont en français, messages d'erreur compris.
 - Chaque bouton a un nom lisible par un lecteur d'écran (« plus », « divisé par », « effacer tout »).
 
@@ -49,7 +51,7 @@ Franka ne sait pas coder et utilise un ordinateur Windows.
 - Une page web en HTML, CSS et JavaScript simples, sans framework, sans bibliothèque et sans étape de construction.
 - Franka doit pouvoir l'ouvrir d'un double-clic sur `index.html`, dans Edge ou Chrome. Ne pas utiliser de modules JavaScript (`type="module"`) : ils sont bloqués quand la page est ouverte ainsi.
 - Tout marche sans Internet : aucun lien vers un CDN, une police ou une image en ligne.
-- Fichiers prévus :
+- Fichiers :
   - `index.html` : la page
   - `style.css` : l'apparence
   - `calcul.js` : le calcul seul, sans toucher à la page
